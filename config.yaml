@@ -1,0 +1,179 @@
+# Configuration for Explainable Student Engagement Detection Project
+
+# Data Configuration
+data:
+  dataset_path: "./data/DAiSEE"
+  csv_annotations: "./data/DAiSEE/annotations.csv"
+  image_size: 224
+  num_classes: 4
+  class_names:
+    - "Engaged"
+    - "Bored"
+    - "Confused"
+    - "Frustrated"
+  
+  # Train/Val/Test split
+  train_split: 0.70
+  val_split: 0.15
+  test_split: 0.15
+  
+  # Data augmentation
+  augmentation:
+    horizontal_flip: true
+    brightness_contrast: true
+    rotation: true
+    blur: true
+    random_crop: true
+    cutout: true
+    normalization_mean: [0.485, 0.456, 0.406]
+    normalization_std: [0.229, 0.224, 0.225]
+
+# Face Detection Configuration
+face_detection:
+  method: "mtcnn"  # "haar_cascade" or "mtcnn"
+  haar_cascade_path: "haarcascade_frontalface_default.xml"
+  confidence_threshold: 0.95
+  alignment: true
+
+# Model Configuration
+model:
+  architecture: "resnet50"  # "cnn", "resnet50", "efficientnet_b0", "vit"
+  pretrained: true
+  freeze_backbone: true
+  num_classes: 4
+  dropout_rate: 0.5
+  
+  # Custom CNN config
+  cnn:
+    channels: [3, 32, 64, 128, 256]
+    kernel_size: 3
+    pool_size: 2
+  
+  # ResNet config
+  resnet:
+    layers: 50  # 50, 101, 152
+    pretrained: true
+  
+  # EfficientNet config
+  efficientnet:
+    version: "b0"  # b0-b7
+    pretrained: true
+  
+  # ViT config
+  vit:
+    patch_size: 16
+    hidden_dim: 768
+    num_heads: 12
+    num_layers: 12
+
+# Training Configuration
+training:
+  epochs: 100
+  batch_size: 32
+  learning_rate: 0.001
+  weight_decay: 1e-4
+  optimizer: "adam"  # "adam", "sgd"
+  scheduler: "cosine"  # "cosine", "step", "exponential"
+  warmup_epochs: 5
+  
+  # Loss function
+  loss_function: "weighted_crossentropy"  # "crossentropy", "weighted_crossentropy", "focal"
+  
+  # Class weights (if using weighted loss)
+  class_weights:
+    engaged: 1.0
+    bored: 1.2
+    confused: 1.5
+    frustrated: 1.3
+  
+  # Mixed precision training
+  mixed_precision: true
+  
+  # Gradient clipping
+  gradient_clip: 1.0
+  
+  # Early stopping
+  early_stopping:
+    enabled: true
+    patience: 15
+    min_delta: 0.001
+  
+  # Checkpointing
+  checkpoint:
+    save_best_only: true
+    save_frequency: 5  # epochs
+
+# Data Loading Configuration
+dataloader:
+  num_workers: 4
+  pin_memory: true
+  persistent_workers: true
+  shuffle: true
+  drop_last: true
+
+# Evaluation Configuration
+evaluation:
+  metrics:
+    - accuracy
+    - precision
+    - recall
+    - f1
+    - roc_auc
+    - cohen_kappa
+    - mcc
+    - confusion_matrix
+  
+  # Confidence threshold for predictions
+  confidence_threshold: 0.7
+
+# Explainable AI Configuration
+xai:
+  gradcam:
+    enabled: true
+    target_layer: "layer4"  # last residual block
+    smooth: true
+    smooth_iterations: 50
+  
+  lime:
+    enabled: true
+    num_samples: 1000
+    num_superpixels: 50
+    kernel_width: 0.25
+  
+  shap:
+    enabled: true
+    explainer_type: "gradient"  # "gradient" or "deep"
+    background_samples: 100
+    target_samples: 10
+
+# Visualization Configuration
+visualization:
+  save_figures: true
+  figure_dpi: 300
+  colormap: "jet"  # for heatmaps
+  overlay_alpha: 0.4
+  
+  # Plot configuration
+  figsize: [15, 5]
+  fontsize: 12
+
+# Reproducibility
+seed: 42
+use_cuda: true
+cudnn_deterministic: true
+cudnn_benchmark: false
+
+# Logging Configuration
+logging:
+  level: "INFO"  # DEBUG, INFO, WARNING, ERROR
+  log_file: "./results/training.log"
+  log_interval: 10  # batches
+
+# Output Paths
+output:
+  checkpoint_dir: "./results/checkpoints"
+  log_dir: "./results/logs"
+  visualization_dir: "./results/visualizations"
+  xai_dir: "./results/xai_explanations"
+  metrics_dir: "./results/metrics"
+  model_dir: "./results/models"
