@@ -165,8 +165,8 @@ def train_model(config: dict, args: argparse.Namespace):
     
     # Create optimizer
     optimizer_type = config['training']['optimizer'].lower()
-    lr = config['training']['learning_rate']
-    wd = config['training']['weight_decay']
+    lr = float(config['training']['learning_rate'])
+    wd = float(config['training']['weight_decay'])
     
     if optimizer_type == "adam":
         optimizer = torch.optim.Adam(model.parameters(), lr=lr, weight_decay=wd)

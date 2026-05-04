@@ -253,13 +253,17 @@ class DAiSEEDataModule:
         logger.warning("Creating dummy dataset for testing...")
         
         num_samples = 1000
-        self.image_paths = [f"dummy_{i}.jpg" for i in range(num_samples)]
+        self.image_paths = []
         self.labels = np.random.randint(0, 4, num_samples).tolist()
         
         # Create dummy images
         os.makedirs(self.image_dir, exist_ok=True)
-        for i, path in enumerate(self.image_paths):
-            full_path = os.path.join(self.image_dir, path)
+        for i in range(num_samples):
+            filename = f"dummy_{i}.jpg"
+            full_path = os.path.join(self.image_dir, filename)
+            full_path = os.path.abspath(full_path)  # Use absolute path
+            self.image_paths.append(full_path)
+            
             dummy_img = np.random.randint(0, 255, (224, 224, 3), dtype=np.uint8)
             cv2.imwrite(full_path, dummy_img)
             
@@ -351,13 +355,17 @@ class DAiSEEDataModule:
             replacement=True,
         )
         
+        # Disable workers on Windows CPU for stability
+        import sys
+        effective_workers = 0 if (sys.platform == 'win32' and not torch.cuda.is_available()) else self.num_workers
+        
         train_loader = DataLoader(
             train_dataset,
             batch_size=self.batch_size,
             sampler=sampler,
-            num_workers=self.num_workers,
-            pin_memory=True,
-            persistent_workers=self.num_workers > 0,
+            num_workers=effective_workers,
+            pin_memory=torch.cuda.is_available(),
+            persistent_workers=effective_workers > 0,
             drop_last=True,
         )
         
@@ -365,9 +373,9 @@ class DAiSEEDataModule:
             val_dataset,
             batch_size=self.batch_size,
             shuffle=False,
-            num_workers=self.num_workers,
-            pin_memory=True,
-            persistent_workers=self.num_workers > 0,
+            num_workers=effective_workers,
+            pin_memory=torch.cuda.is_available(),
+            persistent_workers=effective_workers > 0,
             drop_last=False,
         )
         
@@ -375,9 +383,9 @@ class DAiSEEDataModule:
             test_dataset,
             batch_size=self.batch_size,
             shuffle=False,
-            num_workers=self.num_workers,
-            pin_memory=True,
-            persistent_workers=self.num_workers > 0,
+            num_workers=effective_workers,
+            pin_memory=torch.cuda.is_available(),
+            persistent_workers=effective_workers > 0,
             drop_last=False,
         )
         

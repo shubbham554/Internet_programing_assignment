@@ -85,19 +85,19 @@ def get_albumentations_transforms(image_size=224, mean=None, std=None):
         A.Perspective(p=0.3),
         A.Normalize(mean=mean, std=std),
         ToTensorV2(),
-    ], bbox_params=A.BboxParams(format='pascal_voc', label_fields=['labels']))
+    ])
     
     val_transform = A.Compose([
         A.Resize(image_size, image_size),
         A.Normalize(mean=mean, std=std),
         ToTensorV2(),
-    ], bbox_params=A.BboxParams(format='pascal_voc', label_fields=['labels']))
+    ])
     
     test_transform = A.Compose([
         A.Resize(image_size, image_size),
         A.Normalize(mean=mean, std=std),
         ToTensorV2(),
-    ], bbox_params=A.BboxParams(format='pascal_voc', label_fields=['labels']))
+    ])
     
     return {
         'train': train_transform,
