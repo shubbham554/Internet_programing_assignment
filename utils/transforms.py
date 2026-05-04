@@ -80,10 +80,9 @@ def get_albumentations_transforms(image_size=224, mean=None, std=None):
         A.HorizontalFlip(p=0.5),
         A.Rotate(limit=15, p=0.5),
         A.GaussNoise(p=0.3),
-        A.GaussBlur(p=0.3),
+        A.MotionBlur(p=0.3),
         A.RandomBrightnessContrast(p=0.3),
         A.Perspective(p=0.3),
-        A.Cutout(num_holes=8, max_h_size=16, max_w_size=16, p=0.3),
         A.Normalize(mean=mean, std=std),
         ToTensorV2(),
     ], bbox_params=A.BboxParams(format='pascal_voc', label_fields=['labels']))

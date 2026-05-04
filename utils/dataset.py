@@ -221,25 +221,25 @@ class DAiSEEDataModule:
             logger.warning(f"CSV not found: {self.csv_path}. Creating dummy dataset.")
             # Create dummy dataset for testing
             self._create_dummy_dataset()
-            return
         
-        # Extract paths and labels
-        self.image_paths = []
-        self.labels = []
-        
-        for idx, row in df.iterrows():
-            img_path = os.path.join(self.image_dir, row['image_name'])
+        # Extract paths and labels (for real data)
+        if not hasattr(self, 'image_paths'):
+            self.image_paths = []
+            self.labels = []
             
-            if os.path.exists(img_path):
-                self.image_paths.append(img_path)
-                label = row['label'] if 'label' in row.columns else row['engagement']
-                self.labels.append(label)
-            else:
-                logger.warning(f"Image not found: {img_path}")
+            for idx, row in df.iterrows():
+                img_path = os.path.join(self.image_dir, row['image_name'])
+                
+                if os.path.exists(img_path):
+                    self.image_paths.append(img_path)
+                    label = row['label'] if 'label' in row.columns else row['engagement']
+                    self.labels.append(label)
+                else:
+                    logger.warning(f"Image not found: {img_path}")
+            
+            logger.info(f"Verified {len(self.image_paths)} valid image paths")
         
-        logger.info(f"Verified {len(self.image_paths)} valid image paths")
-        
-        # Calculate class weights
+        # Calculate class weights (for both real and dummy data)
         unique_labels, counts = np.unique(self.labels, return_counts=True)
         total = len(self.labels)
         self.class_weights = torch.tensor(
@@ -306,7 +306,7 @@ class DAiSEEDataModule:
         Returns:
             Dictionary with 'train', 'val', 'test' dataloaders
         """
-        from transforms import get_albumentations_transforms
+        from .transforms import get_albumentations_transforms
         
         transforms_dict = get_albumentations_transforms(
             image_size=self.image_size,
@@ -343,9 +343,10 @@ class DAiSEEDataModule:
         
         # Create weighted sampler for imbalanced data
         from torch.utils.data import WeightedRandomSampler
-        sample_weights = self.class_weights[self.train_labels]
+        train_labels_tensor = torch.tensor(self.train_labels, dtype=torch.long)
+        sample_weights = self.class_weights[train_labels_tensor]
         sampler = WeightedRandomSampler(
-            weights=sample_weights,
+            weights=sample_weights.float(),
             num_samples=len(sample_weights),
             replacement=True,
         )

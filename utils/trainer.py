@@ -177,7 +177,7 @@ class Trainer:
             
             total_loss += loss.item() * labels.size(0)
             
-            pbar.set_postfix({'loss': loss.item():.4f})
+            pbar.set_postfix({'loss': f'{loss.item():.4f}'})
         
         avg_loss = total_loss / total_samples
         accuracy = total_correct / total_samples
@@ -219,7 +219,7 @@ class Trainer:
             
             total_loss += loss.item() * labels.size(0)
             
-            pbar.set_postfix({'loss': loss.item():.4f})
+            pbar.set_postfix({'loss': f'{loss.item():.4f}'})
         
         avg_loss = total_loss / total_samples
         accuracy = total_correct / total_samples
