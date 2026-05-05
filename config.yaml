@@ -2,15 +2,16 @@
 
 # Data Configuration
 data:
-  dataset_path: "./data/DAiSEE"
-  csv_annotations: "./data/DAiSEE/annotations.csv"
+  dataset_path: "./archive/database-OLSFED"
+  csv_annotations: null  # OLSFED uses class-based folder structure
   image_size: 224
-  num_classes: 4
+  num_classes: 5
   class_names:
-    - "Engaged"
-    - "Bored"
     - "Confused"
-    - "Frustrated"
+    - "Disengaged"
+    - "Happy"
+    - "Neutral"
+    - "Tired"
   
   # Train/Val/Test split
   train_split: 0.70
